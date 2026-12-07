@@ -184,52 +184,52 @@ type (
 func NewDatasetInfo(id int, publicId string, name string) *DatasetInfo {
 	var d DatasetInfo
 
-	d.Id = id
-	d.PublicId = publicId
+	d.ID = id
+	d.PublicID = publicId
 	d.Name = name
 	d.Collections = make([]*CollectionInfo, 0, 100)
 
 	return &d
 }
 
-func NewCollectionInfo(id int, publicId string, name string, count int) *CollectionInfo {
+func NewCollectionInfo(id int, publicID string, name string, count int) *CollectionInfo {
 	var c CollectionInfo
 
-	c.Id = id
-	c.PublicId = publicId
+	c.ID = id
+	c.PublicID = publicID
 	c.Name = name
 	c.Count = count
 
 	return &c
 }
 
-func NewDataset(id int, publicId string, name string) *Dataset {
+func NewDataset(id int, publicID string, name string) *Dataset {
 	var d Dataset
 
-	d.Id = id
-	d.PublicId = publicId
+	d.ID = id
+	d.PublicID = publicID
 	d.Name = name
 	d.Collections = make([]*PathwayCollection, 0, 100)
 
 	return &d
 }
 
-func NewCollection(id int, publicId string, name string) *PathwayCollection {
+func NewCollection(id int, publicID string, name string) *PathwayCollection {
 	var c PathwayCollection
 
-	c.Id = id
-	c.PublicId = publicId
+	c.ID = id
+	c.PublicID = publicID
 	c.Name = name
 	c.GeneSets = make([]*GeneSet, 0, 100)
 
 	return &c
 }
 
-func NewGeneSet(id int, publicId string, name string) *GeneSet {
+func NewGeneSet(id int, publicID string, name string) *GeneSet {
 	var p GeneSet
 
-	p.Id = id
-	p.PublicId = publicId
+	p.ID = id
+	p.PublicID = publicID
 	p.Name = name
 	p.Genes = make([]string, 0, 100)
 
@@ -497,11 +497,11 @@ func (pdb *PathwayDB) getGeneSets(sql string, ids []string) ([]*Dataset, error) 
 	var collection *PathwayCollection = nil
 	var geneSet *GeneSet = nil
 
-	var datasetId int
-	var datasetPublicId string
+	var datasetID int
+	var datasetPublicID string
 	var datasetName string
-	var collectionId int
-	var collectionPublicId string
+	var collectionID int
+	var collectionPublicID string
 	var collectionName string
 	var geneSetId int
 	var geneSetPublicId string
@@ -515,11 +515,11 @@ func (pdb *PathwayDB) getGeneSets(sql string, ids []string) ([]*Dataset, error) 
 		//gene.Taxonomy = tax
 
 		err := rows.Scan(
-			&datasetId,
-			&datasetPublicId,
+			&datasetID,
+			&datasetPublicID,
 			&datasetName,
-			&collectionId,
-			&collectionPublicId,
+			&collectionID,
+			&collectionPublicID,
 			&collectionName,
 			&geneSetId,
 			&geneSetPublicId,
@@ -530,17 +530,17 @@ func (pdb *PathwayDB) getGeneSets(sql string, ids []string) ([]*Dataset, error) 
 			return nil, err
 		}
 
-		if dataset == nil || dataset.Id != datasetId {
-			dataset = NewDataset(datasetId, datasetPublicId, datasetName)
+		if dataset == nil || dataset.ID != datasetID {
+			dataset = NewDataset(datasetID, datasetPublicID, datasetName)
 			ret = append(ret, dataset)
 		}
 
-		if collection == nil || collection.Id != collectionId {
-			collection = NewCollection(collectionId, collectionPublicId, collectionName)
+		if collection == nil || collection.ID != collectionID {
+			collection = NewCollection(collectionID, collectionPublicID, collectionName)
 			dataset.Collections = append(dataset.Collections, collection)
 		}
 
-		if geneSet == nil || geneSet.Id != geneSetId {
+		if geneSet == nil || geneSet.ID != geneSetId {
 			geneSet = NewGeneSet(geneSetId, geneSetPublicId, geneSetName)
 			collection.GeneSets = append(collection.GeneSets, geneSet)
 		}
