@@ -12,6 +12,67 @@ import (
 	basemath "github.com/antonybholmes/go-sys/math"
 )
 
+type (
+	GeneSet = struct {
+		db.Entity
+		Genes []string `json:"genes"`
+	}
+
+	// Pathway = struct {
+	// 	Id    string           `json:"id"`
+	// 	Genes *sys.Set[string] `json:"genes"`
+	// 	Name  string           `json:"name"`
+	// }
+
+	// Geneset struct {
+	// 	db.Entity
+	// 	Genes []string `json:"genes"`
+	// }
+
+	DatasetInfo struct {
+		db.Entity
+		Collections []*CollectionInfo `json:"collections"`
+	}
+
+	CollectionInfo struct {
+		db.Entity
+		Count int `json:"genesets"`
+	}
+
+	PathwayCollection struct {
+		db.Entity
+		GeneSets []*GeneSet `json:"genesets"`
+	}
+
+	Dataset struct {
+		db.Entity
+		Collections []*PathwayCollection `json:"collections"`
+	}
+
+	PathwayDB struct {
+		db   *sql.DB
+		file string
+	}
+
+	PathwayOverlaps struct {
+		ValidGenes        collections.Set[string] `json:"-"`
+		ValidGeneList     []string                `json:"validGenes"`
+		Genes             collections.Set[string] `json:"-"`
+		Geneset           string                  `json:"geneset"`
+		PathwayGeneCounts []int                   `json:"pathwayGeneCounts"`
+		Pathway           []string                `json:"pathway"`
+		OverlapGeneCounts []int                   `json:"overlapGeneCounts"`
+		KDivK             []float64               `json:"kdivK"`
+		PValues           []float64               `json:"pvalues"`
+		QValues           []float64               `json:"qvalues"`
+		OverlapGeneList   []string                `json:"overlapGeneList"`
+		DatasetIdx        []int                   `json:"datasetIdx"`
+		Datasets          []string                `json:"datasets"`
+		//ValidGeneCount       int              `json:"-"`
+		GenesInUniverseCount int `json:"genesInUniverseCount"`
+	}
+)
+
 const (
 	// To match MSigDB though unclear where they got this number
 	GenesInUniverse = 42577 //45956
@@ -112,67 +173,6 @@ const (
 		ORDER BY d.name, c.name, gs.name, g.symbol`
 
 	GenesSql = `SELECT DISTINCT genes.symbol FROM genes ORDER BY genes.symbol`
-)
-
-type (
-	GeneSet = struct {
-		db.Entity
-		Genes []string `json:"genes"`
-	}
-
-	// Pathway = struct {
-	// 	Id    string           `json:"id"`
-	// 	Genes *sys.Set[string] `json:"genes"`
-	// 	Name  string           `json:"name"`
-	// }
-
-	// Geneset struct {
-	// 	db.Entity
-	// 	Genes []string `json:"genes"`
-	// }
-
-	DatasetInfo struct {
-		db.Entity
-		Collections []*CollectionInfo `json:"collections"`
-	}
-
-	CollectionInfo struct {
-		db.Entity
-		Count int `json:"genesets"`
-	}
-
-	PathwayCollection struct {
-		db.Entity
-		GeneSets []*GeneSet `json:"genesets"`
-	}
-
-	Dataset struct {
-		db.Entity
-		Collections []*PathwayCollection `json:"collections"`
-	}
-
-	PathwayDB struct {
-		db   *sql.DB
-		file string
-	}
-
-	PathwayOverlaps struct {
-		ValidGenes        collections.Set[string] `json:"-"`
-		ValidGeneList     []string                `json:"validGenes"`
-		Genes             collections.Set[string] `json:"-"`
-		Geneset           string                  `json:"geneset"`
-		PathwayGeneCounts []int                   `json:"pathwayGeneCounts"`
-		Pathway           []string                `json:"pathway"`
-		OverlapGeneCounts []int                   `json:"overlapGeneCounts"`
-		KDivK             []float64               `json:"kdivK"`
-		PValues           []float64               `json:"pvalues"`
-		QValues           []float64               `json:"qvalues"`
-		OverlapGeneList   []string                `json:"overlapGeneList"`
-		DatasetIdx        []int                   `json:"datasetIdx"`
-		Datasets          []string                `json:"datasets"`
-		//ValidGeneCount       int              `json:"-"`
-		GenesInUniverseCount int `json:"genesInUniverseCount"`
-	}
 )
 
 // func (geneset Pathway) ToPathway() *Pathway {
