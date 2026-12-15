@@ -484,7 +484,7 @@ func (pdb *PathwayDB) getGeneSets(sql string, ids []string) ([]*Dataset, error) 
 
 	rows, err := pdb.db.Query(sql, args...)
 
-	log.Debug().Msgf("%v %v", sql, args)
+	//log.Debug().Msgf("%v %v", sql, args)
 
 	if err != nil {
 		log.Debug().Msgf("e2 %s", err)
@@ -626,7 +626,7 @@ func (pdb *PathwayDB) Overlap(geneset *GeneSet, pathwayCollections []*PathwayCol
 		for _, geneSet := range collection.GeneSets {
 			K := len(geneSet.Genes)
 
-			overlappingGenesInPathway := ret.ValidGenes.Intersect(collections.NewSet[string](geneSet.Genes...))
+			overlappingGenesInPathway := ret.ValidGenes.Intersect(collections.NewSet(geneSet.Genes...))
 
 			//overlappingGenes := make([]string, 0, overlappingGenesInPathway.Len())
 
