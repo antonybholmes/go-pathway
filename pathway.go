@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"math"
 	"strings"
+	"uuid"
 
 	"github.com/antonybholmes/go-sys"
 	"github.com/antonybholmes/go-sys/collections"
@@ -78,13 +79,13 @@ const (
 	GenesInUniverse = 42577 //45956
 
 	DatasetsSql = `SELECT DISTINCT
-		d.id,
-		d.public_id,
-		d.name,
-		c.id,
-		c.public_id,
-		c.name,
-		COUNT(gs.id)
+			d.id,
+			d.public_id,
+			d.name,
+			c.id,
+			c.public_id,
+			c.name,
+			COUNT(gs.id)
 		FROM datasets d
 		JOIN collections c ON c.dataset_id = d.id
 		JOIN genesets gs ON gs.collection_id = c.id
@@ -101,13 +102,13 @@ const (
 	// 	ORDER BY geneset.organization, geneset.dataset, geneset.name`
 
 	CollectionSql = `SELECT 
-		c.id, 
-		c.public_id, 
-		c.name, 
-		gs.id,
-		gs.public_id,
-		gs.name, 
-		g.symbol
+			c.id, 
+			c.public_id, 
+			c.name, 
+			gs.id,
+			gs.public_id,
+			gs.name, 
+			g.symbol
 		FROM collections c
 		JOIN genesets gs ON gs.collection_id = c.id
 		JOIN geneset_genes gg ON gg.geneset_id = gs.id
@@ -116,16 +117,16 @@ const (
 		ORDER BY c.name, gs.name, g.symbol`
 
 	CollectionsSql = `SELECT
-		d.id,
-		d.public_id,
-		d.name,
-		c.id, 
-		c.public_id, 
-		c.name, 
-		gs.id,
-		gs.public_id,
-		gs.name, 
-		g.symbol
+			d.id,
+			d.public_id,
+			d.name,
+			c.id, 
+			c.public_id, 
+			c.name, 
+			gs.id,
+			gs.public_id,
+			gs.name, 
+			g.symbol
 		FROM datasets d
 		JOIN collections c ON c.dataset_id = d.id
 		JOIN genesets gs ON gs.collection_id = c.id
@@ -135,16 +136,16 @@ const (
 		ORDER BY d.name, c.name, gs.name, g.symbol`
 
 	GeneSetsSql = `SELECT
-		d.id,
-		d.public_id,
-		d.name,
-		c.id, 
-		c.public_id, 
-		c.name, 
-		gs.id,
-		gs.public_id,
-		gs.name, 
-		g.symbol
+			d.id,
+			d.public_id,
+			d.name,
+			c.id, 
+			c.public_id, 
+			c.name, 
+			gs.id,
+			gs.public_id,
+			gs.name, 
+			g.symbol
 		FROM datasets d
 		JOIN collections c ON c.dataset_id = d.id
 		JOIN genesets gs ON gs.collection_id = c.id
@@ -154,16 +155,16 @@ const (
 		ORDER BY d.name, c.name, gs.name, g.symbol`
 
 	DatasetCollectionsSql = `SELECT
-		d.id,
-		d.public_id,
-		d.name,
-		c.id, 
-		c.public_id, 
-		c.name, 
-		gs.id,
-		gs.public_id,
-		gs.name, 
-		g.symbol
+			d.id,
+			d.public_id,
+			d.name,
+			c.id, 
+			c.public_id, 
+			c.name, 
+			gs.id,
+			gs.public_id,
+			gs.name, 
+			g.symbol
 		FROM datasets d
 		JOIN collections c ON c.dataset_id = d.id
 		JOIN genesets gs ON gs.collection_id = c.id
@@ -181,18 +182,18 @@ const (
 // 	return p
 // }
 
-func NewDatasetInfo(id int, publicId string, name string) *DatasetInfo {
+func NewDatasetInfo(id int, publicID uuid.UUID, name string) *DatasetInfo {
 	var d DatasetInfo
 
 	d.ID = id
-	d.PublicID = publicId
+	d.PublicID = publicID
 	d.Name = name
 	d.Collections = make([]*CollectionInfo, 0, 100)
 
 	return &d
 }
 
-func NewCollectionInfo(id int, publicID string, name string, count int) *CollectionInfo {
+func NewCollectionInfo(id int, publicID uuid.UUID, name string, count int) *CollectionInfo {
 	var c CollectionInfo
 
 	c.ID = id
@@ -203,7 +204,7 @@ func NewCollectionInfo(id int, publicID string, name string, count int) *Collect
 	return &c
 }
 
-func NewDataset(id int, publicID string, name string) *Dataset {
+func NewDataset(id int, publicID uuid.UUID, name string) *Dataset {
 	var d Dataset
 
 	d.ID = id
@@ -214,7 +215,7 @@ func NewDataset(id int, publicID string, name string) *Dataset {
 	return &d
 }
 
-func NewCollection(id int, publicID string, name string) *PathwayCollection {
+func NewCollection(id int, publicID uuid.UUID, name string) *PathwayCollection {
 	var c PathwayCollection
 
 	c.ID = id
@@ -225,7 +226,7 @@ func NewCollection(id int, publicID string, name string) *PathwayCollection {
 	return &c
 }
 
-func NewGeneSet(id int, publicID string, name string) *GeneSet {
+func NewGeneSet(id int, publicID uuid.UUID, name string) *GeneSet {
 	var p GeneSet
 
 	p.ID = id
@@ -321,9 +322,7 @@ func (pdb *PathwayDB) Genes() (collections.Set[string], error) {
 
 	for rows.Next() {
 
-		err := rows.Scan(&gene)
-
-		if err != nil {
+		if err := rows.Scan(&gene); err != nil {
 			return nil, err
 		}
 
@@ -350,35 +349,33 @@ func (pdb *PathwayDB) AllDatasetsInfo() ([]*DatasetInfo, error) {
 	ret := make([]*DatasetInfo, 0, 10)
 
 	var datasetId int
-	var datasetPublicId string
+	var datasetPublicID uuid.UUID
 	var dataset string
 	var collectionId int
-	var collectionPublicId string
+	var collectionPublicID uuid.UUID
 	var collection string
 	var count int // pathway count in collection
 	currentDataset := ""
 	datasetIndex := -1
 
 	for rows.Next() {
-		err := rows.Scan(&datasetId,
-			&datasetPublicId,
+		if err := rows.Scan(&datasetId,
+			&datasetPublicID,
 			&dataset,
 			&collectionId,
-			&collectionPublicId,
+			&collectionPublicID,
 			&collection,
-			&count)
-
-		if err != nil {
+			&count); err != nil {
 			return nil, err
 		}
 
 		if dataset != currentDataset {
-			ret = append(ret, NewDatasetInfo(datasetId, datasetPublicId, dataset))
+			ret = append(ret, NewDatasetInfo(datasetId, datasetPublicID, dataset))
 			currentDataset = dataset
 			datasetIndex++
 		}
 
-		cs := NewCollectionInfo(collectionId, collectionPublicId, collection, count)
+		cs := NewCollectionInfo(collectionId, collectionPublicID, collection, count)
 
 		ret[datasetIndex].Collections = append(ret[datasetIndex].Collections, cs)
 	}
@@ -414,10 +411,10 @@ func (pdb *PathwayDB) GetCollection(id string) (*PathwayCollection, error) {
 	var collection *PathwayCollection = nil
 
 	var collectionId int
-	var collectionPublicId string
+	var collectionPublicID uuid.UUID
 	var collectionName string
 	var pathwayId int
-	var pathwayPublicId string
+	var pathwayPublicID uuid.UUID
 	var pathwayName string
 	var gene string
 
@@ -425,24 +422,22 @@ func (pdb *PathwayDB) GetCollection(id string) (*PathwayCollection, error) {
 
 		//gene.Taxonomy = tax
 
-		err := rows.Scan(
+		if err := rows.Scan(
 			&collectionId,
-			&collectionPublicId,
+			&collectionPublicID,
 			&collectionName,
 			&pathwayId,
-			&pathwayPublicId,
+			&pathwayPublicID,
 			&pathwayName,
-			&gene)
-
-		if err != nil {
+			&gene); err != nil {
 			return nil, err
 		}
 
 		if collection == nil {
-			collection = NewCollection(collectionId, collectionPublicId, collectionName)
+			collection = NewCollection(collectionId, collectionPublicID, collectionName)
 		}
 
-		geneSet := NewGeneSet(pathwayId, pathwayPublicId, pathwayName)
+		geneSet := NewGeneSet(pathwayId, pathwayPublicID, pathwayName)
 
 		geneSet.Genes = append(geneSet.Genes, gene)
 
@@ -456,6 +451,7 @@ func (pdb *PathwayDB) GetCollection(id string) (*PathwayCollection, error) {
 	//log.Debug().Msgf("%v", ret)
 
 	if err := rows.Err(); err != nil {
+		log.Debug().Msgf("e2 %s", err)
 		return nil, err
 	}
 
@@ -498,13 +494,13 @@ func (pdb *PathwayDB) getGeneSets(sql string, ids []string) ([]*Dataset, error) 
 	var geneSet *GeneSet = nil
 
 	var datasetID int
-	var datasetPublicID string
+	var datasetPublicID uuid.UUID
 	var datasetName string
 	var collectionID int
-	var collectionPublicID string
+	var collectionPublicID uuid.UUID
 	var collectionName string
 	var geneSetId int
-	var geneSetPublicId string
+	var geneSetPublicID uuid.UUID
 	var geneSetName string
 	var gene string
 
@@ -514,7 +510,7 @@ func (pdb *PathwayDB) getGeneSets(sql string, ids []string) ([]*Dataset, error) 
 
 		//gene.Taxonomy = tax
 
-		err := rows.Scan(
+		if err := rows.Scan(
 			&datasetID,
 			&datasetPublicID,
 			&datasetName,
@@ -522,11 +518,9 @@ func (pdb *PathwayDB) getGeneSets(sql string, ids []string) ([]*Dataset, error) 
 			&collectionPublicID,
 			&collectionName,
 			&geneSetId,
-			&geneSetPublicId,
+			&geneSetPublicID,
 			&geneSetName,
-			&gene)
-
-		if err != nil {
+			&gene); err != nil {
 			return nil, err
 		}
 
@@ -541,7 +535,7 @@ func (pdb *PathwayDB) getGeneSets(sql string, ids []string) ([]*Dataset, error) 
 		}
 
 		if geneSet == nil || geneSet.ID != geneSetId {
-			geneSet = NewGeneSet(geneSetId, geneSetPublicId, geneSetName)
+			geneSet = NewGeneSet(geneSetId, geneSetPublicID, geneSetName)
 			collection.GeneSets = append(collection.GeneSets, geneSet)
 		}
 
@@ -555,7 +549,8 @@ func (pdb *PathwayDB) getGeneSets(sql string, ids []string) ([]*Dataset, error) 
 	return ret, nil
 }
 
-func (pdb *PathwayDB) NewPathwayOverlaps(geneset *GeneSet, pathwayCollections []*PathwayCollection) (*PathwayOverlaps, error) {
+func (pdb *PathwayDB) NewPathwayOverlaps(geneset *GeneSet,
+	pathwayCollections []*PathwayCollection) (*PathwayOverlaps, error) {
 	numTests := 0
 
 	collectionNames := make([]string, 0, len(pathwayCollections))
@@ -612,7 +607,8 @@ func (pdb *PathwayDB) NewPathwayOverlaps(geneset *GeneSet, pathwayCollections []
 	return &ret, nil
 }
 
-func (pdb *PathwayDB) Overlap(geneset *GeneSet, pathwayCollections []*PathwayCollection) (*PathwayOverlaps, error) {
+func (pdb *PathwayDB) Overlap(geneset *GeneSet,
+	pathwayCollections []*PathwayCollection) (*PathwayOverlaps, error) {
 	ret, err := pdb.NewPathwayOverlaps(geneset, pathwayCollections)
 
 	if err != nil {
@@ -680,14 +676,5 @@ func (pdb *PathwayDB) Overlap(geneset *GeneSet, pathwayCollections []*PathwayCol
 
 	}
 
-	// for c := range idx {
-	// 	if ret.Q[c] > 0 {
-	// 		ret.Log10Q[c] = -math.Log10(ret.Q[c])
-	// 	} else {
-	// 		ret.Log10Q[c] = 1000
-	// 	}
-	// }
-
 	return ret, nil
-
 }
