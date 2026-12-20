@@ -15,8 +15,8 @@ import (
 
 type (
 	GeneSet = struct {
-		Genes []string `json:"genes"`
 		db.Entity
+		Genes []string `json:"genes"`
 	}
 
 	// Pathway = struct {
@@ -31,8 +31,8 @@ type (
 	// }
 
 	DatasetInfo struct {
-		Collections []*CollectionInfo `json:"collections"`
 		db.Entity
+		Collections []*CollectionInfo `json:"collections"`
 	}
 
 	CollectionInfo struct {
@@ -41,13 +41,13 @@ type (
 	}
 
 	PathwayCollection struct {
-		GeneSets []*GeneSet `json:"genesets"`
 		db.Entity
+		GeneSets []*GeneSet `json:"genesets"`
 	}
 
 	Dataset struct {
-		Collections []*PathwayCollection `json:"collections"`
 		db.Entity
+		Collections []*PathwayCollection `json:"collections"`
 	}
 
 	PathwayDB struct {
