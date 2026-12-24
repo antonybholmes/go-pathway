@@ -4,7 +4,7 @@ import (
 	"errors"
 
 	pathway "github.com/antonybholmes/go-pathway"
-	"github.com/antonybholmes/go-pathway/pathwaydb"
+	"github.com/antonybholmes/go-pathway/db"
 	"github.com/antonybholmes/go-web"
 	"github.com/gin-gonic/gin"
 )
@@ -73,7 +73,7 @@ func ParseDatasetParamsFromPost(c *gin.Context) (*ReqDatasetParams, error) {
 // }
 
 func GenesRoute(c *gin.Context) {
-	genes, err := pathwaydb.Instance().GenesList()
+	genes, err := db.GenesList()
 
 	if err != nil {
 		c.Error(err)
@@ -85,7 +85,7 @@ func GenesRoute(c *gin.Context) {
 
 func DatasetsInfoRoute(c *gin.Context) {
 
-	datasets, err := pathwaydb.Instance().AllDatasetsInfo()
+	datasets, err := db.AllDatasetsInfo()
 
 	if err != nil {
 		c.Error(err)
@@ -109,7 +109,7 @@ func CollectionRoute(c *gin.Context) {
 		return
 	}
 
-	collection, err := pathwaydb.Instance().GetCollection(id)
+	collection, err := db.GetCollection(id)
 
 	if err != nil {
 		c.Error(err)
@@ -133,7 +133,7 @@ func CollectionsRoute(c *gin.Context) {
 		return
 	}
 
-	datasets, err := pathwaydb.Instance().GetCollections(params.Ids)
+	datasets, err := db.GetCollections(params.Ids)
 
 	if err != nil {
 		c.Error(err)
@@ -152,7 +152,7 @@ func PathwaysRoute(c *gin.Context) {
 		return
 	}
 
-	datasets, err := pathwaydb.Instance().GetGeneSets(params.Ids)
+	datasets, err := db.GetGeneSets(params.Ids)
 
 	if err != nil {
 		c.Error(err)
@@ -173,7 +173,7 @@ func PathwayOverlapRoute(c *gin.Context) {
 
 	//testPathway := params.Geneset.ToPathway()
 
-	tests, err := pathwaydb.Overlap(params.Geneset, params.Datasets)
+	tests, err := db.Overlap(params.Geneset, params.Datasets)
 
 	if err != nil {
 		c.Error(err)
