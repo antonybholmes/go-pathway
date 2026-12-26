@@ -13,17 +13,6 @@ type (
 		Genes []string `json:"genes"`
 	}
 
-	// Pathway = struct {
-	// 	Id    string           `json:"id"`
-	// 	Genes *sys.Set[string] `json:"genes"`
-	// 	Name  string           `json:"name"`
-	// }
-
-	// Geneset struct {
-	// 	db.Entity
-	// 	Genes []string `json:"genes"`
-	// }
-
 	DatasetInfo struct {
 		db.Entity
 		Collections []*CollectionInfo `json:"collections"`
@@ -68,12 +57,6 @@ const (
 	GenesInUniverse = 42577 //45956
 
 )
-
-// func (geneset Pathway) ToPathway() *Pathway {
-// 	p := NewPathway(sys.NanoId(), geneset.Name, geneset.Genes)
-
-// 	return p
-// }
 
 func NewDatasetInfo(id int, publicID uuid.UUID, name string) *DatasetInfo {
 	var d DatasetInfo

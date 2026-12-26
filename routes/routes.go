@@ -146,14 +146,12 @@ func CollectionsRoute(c *gin.Context) {
 func PathwaysRoute(c *gin.Context) {
 
 	params, err := web.ParseIdParamsFromPost(c)
-
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
 	datasets, err := db.GetGeneSets(params.Ids)
-
 	if err != nil {
 		c.Error(err)
 		return
@@ -165,34 +163,16 @@ func PathwaysRoute(c *gin.Context) {
 func PathwayOverlapRoute(c *gin.Context) {
 
 	params, err := ParseOverlapParamsFromPost(c)
-
 	if err != nil {
 		c.Error(err)
 		return
 	}
-
-	//testPathway := params.Geneset.ToPathway()
 
 	tests, err := db.Overlap(params.Geneset, params.Datasets)
-
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	//var ret geneconv.ConversionResults
-
-	//ret.Conversions = make([]geneconv.Conversion, len(params.Searches))
-
-	// for _, search := range params.Genes {
-
-	// 	// Don't care about the errors, just plug empty list into failures
-	// 	//conversion, _ := geneconvdbcache.Convert(search, fromSpecies, toSpecies, params.Exact)
-
-	// 	ret.Conversions = append(ret.Conversions, conversion)
-	// }
-
 	web.MakeDataResp(c, "", tests)
-
-	// web.MakeDataResp(c, "", mutationdbcache.GetInstance().List())
 }
