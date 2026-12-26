@@ -112,9 +112,3 @@ func NewGeneSet(id int, publicID uuid.UUID, name string) *GeneSet {
 
 	return &p
 }
-
-// func (cache *PathwayDBCache) Close() {
-// 	for _, db := range cache.cacheMap {
-// 		db.Close()
-// 	}
-// }

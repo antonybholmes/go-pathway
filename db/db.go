@@ -256,21 +256,22 @@ func AllDatasetsInfo() ([]*pathway.DatasetInfo, error) {
 
 	ret := make([]*pathway.DatasetInfo, 0, 10)
 
-	var datasetId int
+	var datasetID int
 	var datasetPublicID uuid.UUID
 	var dataset string
-	var collectionId int
+	var collectionID int
 	var collectionPublicID uuid.UUID
 	var collection string
 	var count int // pathway count in collection
+
 	currentDataset := ""
 	datasetIndex := -1
 
 	for rows.Next() {
-		if err := rows.Scan(&datasetId,
+		if err := rows.Scan(&datasetID,
 			&datasetPublicID,
 			&dataset,
-			&collectionId,
+			&collectionID,
 			&collectionPublicID,
 			&collection,
 			&count); err != nil {
@@ -278,12 +279,12 @@ func AllDatasetsInfo() ([]*pathway.DatasetInfo, error) {
 		}
 
 		if dataset != currentDataset {
-			ret = append(ret, pathway.NewDatasetInfo(datasetId, datasetPublicID, dataset))
+			ret = append(ret, pathway.NewDatasetInfo(datasetID, datasetPublicID, dataset))
 			currentDataset = dataset
 			datasetIndex++
 		}
 
-		cs := pathway.NewCollectionInfo(collectionId, collectionPublicID, collection, count)
+		cs := pathway.NewCollectionInfo(collectionID, collectionPublicID, collection, count)
 
 		ret[datasetIndex].Collections = append(ret[datasetIndex].Collections, cs)
 	}
@@ -318,10 +319,10 @@ func GetCollection(id string) (*pathway.PathwayCollection, error) {
 
 	var collection *pathway.PathwayCollection = nil
 
-	var collectionId int
+	var collectionID int
 	var collectionPublicID uuid.UUID
 	var collectionName string
-	var pathwayId int
+	var pathwayID int
 	var pathwayPublicID uuid.UUID
 	var pathwayName string
 	var gene string
@@ -331,10 +332,10 @@ func GetCollection(id string) (*pathway.PathwayCollection, error) {
 		//gene.Taxonomy = tax
 
 		if err := rows.Scan(
-			&collectionId,
+			&collectionID,
 			&collectionPublicID,
 			&collectionName,
-			&pathwayId,
+			&pathwayID,
 			&pathwayPublicID,
 			&pathwayName,
 			&gene); err != nil {
@@ -342,21 +343,15 @@ func GetCollection(id string) (*pathway.PathwayCollection, error) {
 		}
 
 		if collection == nil {
-			collection = pathway.NewCollection(collectionId, collectionPublicID, collectionName)
+			collection = pathway.NewCollection(collectionID, collectionPublicID, collectionName)
 		}
 
-		geneSet := pathway.NewGeneSet(pathwayId, pathwayPublicID, pathwayName)
+		geneSet := pathway.NewGeneSet(pathwayID, pathwayPublicID, pathwayName)
 
 		geneSet.Genes = append(geneSet.Genes, gene)
 
 		collection.GeneSets = append(collection.GeneSets, geneSet)
 	}
-
-	//sql := strings.Replace(PATHWAY_SQL, "<in>", strings.Join(inRHS, ","), 1)
-
-	//log.Debug().Msgf("%v %v", sql, args)
-
-	//log.Debug().Msgf("%v", ret)
 
 	if err := rows.Err(); err != nil {
 		log.Debug().Msgf("e2 %s", err)
@@ -381,14 +376,11 @@ func GetGeneSets(ids []string) ([]*pathway.Dataset, error) {
 }
 
 func getGeneSets(sql string, ids []string) ([]*pathway.Dataset, error) {
-
 	args := make([]any, len(ids))
 
 	sql = db.MakeInSql(sql, "<<IN>>", ids, &args)
 
 	rows, err := instance.db.Query(sql, args...)
-
-	//log.Debug().Msgf("%v %v", sql, args)
 
 	if err != nil {
 		log.Debug().Msgf("e2 %s", err)
@@ -407,7 +399,7 @@ func getGeneSets(sql string, ids []string) ([]*pathway.Dataset, error) {
 	var collectionID int
 	var collectionPublicID uuid.UUID
 	var collectionName string
-	var geneSetId int
+	var geneSetID int
 	var geneSetPublicID uuid.UUID
 	var geneSetName string
 	var gene string
@@ -425,7 +417,7 @@ func getGeneSets(sql string, ids []string) ([]*pathway.Dataset, error) {
 			&collectionID,
 			&collectionPublicID,
 			&collectionName,
-			&geneSetId,
+			&geneSetID,
 			&geneSetPublicID,
 			&geneSetName,
 			&gene); err != nil {
@@ -442,8 +434,8 @@ func getGeneSets(sql string, ids []string) ([]*pathway.Dataset, error) {
 			dataset.Collections = append(dataset.Collections, collection)
 		}
 
-		if geneSet == nil || geneSet.ID != geneSetId {
-			geneSet = pathway.NewGeneSet(geneSetId, geneSetPublicID, geneSetName)
+		if geneSet == nil || geneSet.ID != geneSetID {
+			geneSet = pathway.NewGeneSet(geneSetID, geneSetPublicID, geneSetName)
 			collection.GeneSets = append(collection.GeneSets, geneSet)
 		}
 
@@ -532,13 +524,6 @@ func overlap(geneset *pathway.GeneSet,
 
 			overlappingGenesInPathway := ret.ValidGenes.Intersect(collections.NewSet(geneSet.Genes...))
 
-			//overlappingGenes := make([]string, 0, overlappingGenesInPathway.Len())
-
-			//overlappingGenes = append(overlappingGenes, overlappingGenesInPathway.Keys()...)
-
-			// sort overlapping genes for presentation
-			//sort.Strings(overlappingGenes)
-
 			k := len(overlappingGenesInPathway.Keys())
 
 			p := float64(1)
@@ -549,13 +534,12 @@ func overlap(geneset *pathway.GeneSet,
 				p = 1 - basemath.HypGeomCDF(k-1, pathway.GenesInUniverse, K, n)
 			}
 
-			//ret.Name[gi] = geneset.Name
 			ret.DatasetIdx[gi] = ci
 			ret.Pathway[gi] = geneSet.Name
-			//ret.TestGenes[gi] = n
+
 			ret.PathwayGeneCounts[gi] = K
 			ret.OverlapGeneCounts[gi] = k
-			//ret.N[gi] = GENES_IN_UNIVERSE
+
 			ret.PValues[gi] = p
 			ret.KDivK[gi] = kDivK
 			ret.OverlapGeneList[gi] = strings.Join(overlappingGenesInPathway.Keys(), ",")

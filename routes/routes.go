@@ -25,9 +25,7 @@ func ParseOverlapParamsFromPost(c *gin.Context) (*ReqOverlapParams, error) {
 
 	var params ReqOverlapParams
 
-	err := c.Bind(&params)
-
-	if err != nil {
+	if err := c.Bind(&params); err != nil {
 		return nil, err
 	}
 
@@ -38,39 +36,12 @@ func ParseDatasetParamsFromPost(c *gin.Context) (*ReqDatasetParams, error) {
 
 	var params ReqDatasetParams
 
-	err := c.Bind(&params)
-
-	if err != nil {
+	if err := c.Bind(&params); err != nil {
 		return nil, err
 	}
 
 	return &params, nil
 }
-
-// If species is the empty string, species will be determined
-// from the url parameters
-// func GeneInfoRoute(c *gin.Context, species string) error {
-// 	if species == "" {
-// 		species = c.Param("species")
-// 	}
-
-// 	params, err := ParseParamsFromPost(c)
-
-// 	if err != nil {
-// 		return web.ErrorReq(err)
-// 	}
-
-// 	ret := make([]geneconv.Conversion, len(params.Searches))
-
-// 	for ni, search := range params.Searches {
-
-// 		genes, _ := geneconvdb.GeneInfo(search, species, params.Exact)
-
-// 		ret[ni] = geneconv.Conversion{Search: search, Genes: genes}
-// 	}
-
-// 	web.MakeDataResp(c, "", ret)
-// }
 
 func GenesRoute(c *gin.Context) {
 	genes, err := db.GenesList()
@@ -110,7 +81,6 @@ func CollectionRoute(c *gin.Context) {
 	}
 
 	collection, err := db.GetCollection(id)
-
 	if err != nil {
 		c.Error(err)
 		return
