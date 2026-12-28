@@ -11,7 +11,7 @@ import (
 	"github.com/antonybholmes/go-sys"
 	"github.com/antonybholmes/go-sys/collections"
 	"github.com/antonybholmes/go-sys/db"
-	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-sys/env"
 	basemath "github.com/antonybholmes/go-sys/math"
 )
 
@@ -311,7 +311,7 @@ func GetCollection(id string) (*pathway.PathwayCollection, error) {
 	rows, err := instance.db.Query(CollectionSql, sql.Named("id", id))
 
 	if err != nil {
-		log.Debug().Msgf("e2 %s", err)
+		env.Debug().Msgf("e2 %s", err)
 		return nil, err
 	}
 
@@ -354,7 +354,7 @@ func GetCollection(id string) (*pathway.PathwayCollection, error) {
 	}
 
 	if err := rows.Err(); err != nil {
-		log.Debug().Msgf("e2 %s", err)
+		env.Debug().Msgf("e2 %s", err)
 		return nil, err
 	}
 
@@ -383,7 +383,7 @@ func getGeneSets(sql string, ids []string) ([]*pathway.Dataset, error) {
 	rows, err := instance.db.Query(sql, args...)
 
 	if err != nil {
-		log.Debug().Msgf("e2 %s", err)
+		env.Debug().Msgf("e2 %s", err)
 		return nil, err
 	}
 
