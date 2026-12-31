@@ -22,7 +22,6 @@ type (
 )
 
 func ParseOverlapParamsFromPost(c *gin.Context) (*ReqOverlapParams, error) {
-
 	var params ReqOverlapParams
 
 	if err := c.Bind(&params); err != nil {
@@ -33,7 +32,6 @@ func ParseOverlapParamsFromPost(c *gin.Context) (*ReqOverlapParams, error) {
 }
 
 func ParseDatasetParamsFromPost(c *gin.Context) (*ReqDatasetParams, error) {
-
 	var params ReqDatasetParams
 
 	if err := c.Bind(&params); err != nil {
@@ -45,25 +43,22 @@ func ParseDatasetParamsFromPost(c *gin.Context) (*ReqDatasetParams, error) {
 
 func GenesRoute(c *gin.Context) {
 	genes, err := db.GenesList()
-
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	web.MakeDataResp(c, "", genes)
+	web.MakeBasicDataResp(c, genes)
 }
 
 func DatasetsInfoRoute(c *gin.Context) {
-
 	datasets, err := db.AllDatasetsInfo()
-
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	web.MakeDataResp(c, "", datasets)
+	web.MakeBasicDataResp(c, datasets)
 }
 
 // Returns the pathways for a specific collection.
@@ -72,7 +67,6 @@ func DatasetsInfoRoute(c *gin.Context) {
 // ids are uuidv7s, so they are 36 characters long and contain hyphens.
 // If the id parameter is missing or empty, a bad request response is returned.
 func CollectionRoute(c *gin.Context) {
-
 	id := c.Param("id")
 
 	if id == "" {
@@ -86,7 +80,7 @@ func CollectionRoute(c *gin.Context) {
 		return
 	}
 
-	web.MakeDataResp(c, "", collection)
+	web.MakeBasicDataResp(c, collection)
 }
 
 // Returns the set of pathways belonging to the specified collections.
@@ -95,26 +89,22 @@ func CollectionRoute(c *gin.Context) {
 // long and contain hyphens. Data is returned as a list of datasets,
 // each with a list of collections, each with a list of pathways.
 func CollectionsRoute(c *gin.Context) {
-
 	params, err := web.ParseIdParamsFromPost(c)
-
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
 	datasets, err := db.GetCollections(params.Ids)
-
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
-	web.MakeDataResp(c, "", datasets)
+	web.MakeBasicDataResp(c, datasets)
 }
 
 func PathwaysRoute(c *gin.Context) {
-
 	params, err := web.ParseIdParamsFromPost(c)
 	if err != nil {
 		c.Error(err)
@@ -127,11 +117,10 @@ func PathwaysRoute(c *gin.Context) {
 		return
 	}
 
-	web.MakeDataResp(c, "", datasets)
+	web.MakeBasicDataResp(c, datasets)
 }
 
 func PathwayOverlapRoute(c *gin.Context) {
-
 	params, err := ParseOverlapParamsFromPost(c)
 	if err != nil {
 		c.Error(err)
@@ -144,5 +133,5 @@ func PathwayOverlapRoute(c *gin.Context) {
 		return
 	}
 
-	web.MakeDataResp(c, "", tests)
+	web.MakeBasicDataResp(c, tests)
 }
