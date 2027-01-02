@@ -9,13 +9,13 @@ import (
 
 type (
 	GeneSet = struct {
-		db.Entity
 		Genes []string `json:"genes"`
+		db.Entity
 	}
 
 	DatasetInfo struct {
-		db.Entity
 		Collections []*CollectionInfo `json:"collections"`
+		db.Entity
 	}
 
 	CollectionInfo struct {
@@ -24,13 +24,13 @@ type (
 	}
 
 	PathwayCollection struct {
-		db.Entity
 		GeneSets []*GeneSet `json:"genesets"`
+		db.Entity
 	}
 
 	Dataset struct {
-		db.Entity
 		Collections []*PathwayCollection `json:"collections"`
+		db.Entity
 	}
 
 	PathwayOverlaps struct {
